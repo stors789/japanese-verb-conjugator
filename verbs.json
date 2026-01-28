@@ -1,0 +1,402 @@
+[
+  {
+    "id": 1,
+    "kanji": "食べる",
+    "kana": "たべる",
+    "meaning": "吃",
+    "type": "v1",
+    "tags": ["N5", "日常"]
+  },
+  {
+    "id": 2,
+    "kanji": "書く",
+    "kana": "かく",
+    "meaning": "写",
+    "type": "v5",
+    "tags": ["N5", "日常"]
+  },
+  {
+    "id": 3,
+    "kanji": "見る",
+    "kana": "みる",
+    "meaning": "看",
+    "type": "v1",
+    "tags": ["N5", "日常"]
+  },
+  {
+    "id": 4,
+    "kanji": "聞く",
+    "kana": "きく",
+    "meaning": "听/问",
+    "type": "v5",
+    "tags": ["N5", "日常"]
+  },
+  {
+    "id": 5,
+    "kanji": "行く",
+    "kana": "いく",
+    "meaning": "去",
+    "type": "v5",
+    "tags": ["N5", "移动"]
+  },
+  {
+    "id": 6,
+    "kanji": "来る",
+    "kana": "くる",
+    "meaning": "来",
+    "type": "vk",
+    "tags": ["N5", "移动"]
+  },
+  {
+    "id": 7,
+    "kanji": "する",
+    "kana": "する",
+    "meaning": "做",
+    "type": "vs",
+    "tags": ["N5", "基础"]
+  },
+  {
+    "id": 8,
+    "kanji": "飲む",
+    "kana": "のむ",
+    "meaning": "喝",
+    "type": "v5",
+    "tags": ["N5", "日常"]
+  },
+  {
+    "id": 9,
+    "kanji": "話す",
+    "kana": "はなす",
+    "meaning": "说/交谈",
+    "type": "v5",
+    "tags": ["N5", "交流"]
+  },
+  {
+    "id": 10,
+    "kanji": "読む",
+    "kana": "よむ",
+    "meaning": "读",
+    "type": "v5",
+    "tags": ["N5", "学习"]
+  },
+  {
+    "id": 11,
+    "kanji": "寝る",
+    "kana": "ねる",
+    "meaning": "睡觉",
+    "type": "v1",
+    "tags": ["N5", "生活"]
+  },
+  {
+    "id": 12,
+    "kanji": "起きる",
+    "kana": "おきる",
+    "meaning": "起床/发生",
+    "type": "v1",
+    "tags": ["N5", "生活"]
+  },
+  {
+    "id": 13,
+    "kanji": "会う",
+    "kana": "あう",
+    "meaning": "见面",
+    "type": "v5",
+    "tags": ["N5", "社交"]
+  },
+  {
+    "id": 14,
+    "kanji": "買う",
+    "kana": "かう",
+    "meaning": "买",
+    "type": "v5",
+    "tags": ["N5", "购物"]
+  },
+  {
+    "id": 15,
+    "kanji": "売る",
+    "kana": "うる",
+    "meaning": "卖",
+    "type": "v5",
+    "tags": ["N4", "商业"]
+  },
+  {
+    "id": 16,
+    "kanji": "待つ",
+    "kana": "まつ",
+    "meaning": "等待",
+    "type": "v5",
+    "tags": ["N5", "日常"]
+  },
+  {
+    "id": 17,
+    "kanji": "分かる",
+    "kana": "わかる",
+    "meaning": "明白/懂",
+    "type": "v5",
+    "tags": ["N5", "思维"]
+  },
+  {
+    "id": 18,
+    "kanji": "作る",
+    "kana": "つくる",
+    "meaning": "制作",
+    "type": "v5",
+    "tags": ["N5", "创造"]
+  },
+  {
+    "id": 19,
+    "kanji": "使う",
+    "kana": "つかう",
+    "meaning": "使用",
+    "type": "v5",
+    "tags": ["N5", "动作"]
+  },
+  {
+    "id": 20,
+    "kanji": "遊ぶ",
+    "kana": "あそぶ",
+    "meaning": "玩耍",
+    "type": "v5",
+    "tags": ["N5", "娱乐"]
+  },
+  {
+    "id": 21,
+    "kanji": "泳ぐ",
+    "kana": "およぐ",
+    "meaning": "游泳",
+    "type": "v5",
+    "tags": ["N5", "运动"]
+  },
+  {
+    "id": 22,
+    "kanji": "帰る",
+    "kana": "かえる",
+    "meaning": "回家/回去",
+    "type": "v5",
+    "tags": ["N5", "移动"]
+  },
+  {
+    "id": 23,
+    "kanji": "入る",
+    "kana": "はいる",
+    "meaning": "进入",
+    "type": "v5",
+    "tags": ["N5", "移动"]
+  },
+  {
+    "id": 24,
+    "kanji": "出る",
+    "kana": "でる",
+    "meaning": "出来/离开",
+    "type": "v1",
+    "tags": ["N5", "移动"]
+  },
+  {
+    "id": 25,
+    "kanji": "教える",
+    "kana": "おしえる",
+    "meaning": "教/告诉",
+    "type": "v1",
+    "tags": ["N5", "交流"]
+  },
+  {
+    "id": 26,
+    "kanji": "覚える",
+    "kana": "おぼえる",
+    "meaning": "记住/学会",
+    "type": "v1",
+    "tags": ["N5", "思维"]
+  },
+  {
+    "id": 27,
+    "kanji": "忘れる",
+    "kana": "わすれる",
+    "meaning": "忘记",
+    "type": "v1",
+    "tags": ["N5", "思维"]
+  },
+  {
+    "id": 28,
+    "kanji": "借りる",
+    "kana": "かりる",
+    "meaning": "借入",
+    "type": "v1",
+    "tags": ["N5", "日常"]
+  },
+  {
+    "id": 29,
+    "kanji": "貸す",
+    "kana": "かす",
+    "meaning": "借出",
+    "type": "v5",
+    "tags": ["N5", "日常"]
+  },
+  {
+    "id": 30,
+    "kanji": "立つ",
+    "kana": "たつ",
+    "meaning": "站立",
+    "type": "v5",
+    "tags": ["N5", "动作"]
+  },
+  {
+    "id": 31,
+    "kanji": "座る",
+    "kana": "すわる",
+    "meaning": "坐",
+    "type": "v5",
+    "tags": ["N5", "动作"]
+  },
+  {
+    "id": 32,
+    "kanji": "乗る",
+    "kana": "のる",
+    "meaning": "乘坐",
+    "type": "v5",
+    "tags": ["N5", "交通"]
+  },
+  {
+    "id": 33,
+    "kanji": "降りる",
+    "kana": "おりる",
+    "meaning": "下车/下来",
+    "type": "v1",
+    "tags": ["N5", "交通"]
+  },
+  {
+    "id": 34,
+    "kanji": "走る",
+    "kana": "はしる",
+    "meaning": "跑",
+    "type": "v5",
+    "tags": ["N5", "运动"]
+  },
+  {
+    "id": 35,
+    "kanji": "歩く",
+    "kana": "あるく",
+    "meaning": "走/步行",
+    "type": "v5",
+    "tags": ["N5", "移动"]
+  },
+  {
+    "id": 36,
+    "kanji": "働く",
+    "kana": "はたらく",
+    "meaning": "工作",
+    "type": "v5",
+    "tags": ["N5", "工作"]
+  },
+  {
+    "id": 37,
+    "kanji": "休む",
+    "kana": "やすむ",
+    "meaning": "休息/请假",
+    "type": "v5",
+    "tags": ["N5", "生活"]
+  },
+  {
+    "id": 38,
+    "kanji": "死ぬ",
+    "kana": "しぬ",
+    "meaning": "死",
+    "type": "v5",
+    "tags": ["N5", "生命"]
+  },
+  {
+    "id": 39,
+    "kanji": "呼ぶ",
+    "kana": "よぶ",
+    "meaning": "呼唤",
+    "type": "v5",
+    "tags": ["N5", "交流"]
+  },
+  {
+    "id": 40,
+    "kanji": "困る",
+    "kana": "こまる",
+    "meaning": "为难/困扰",
+    "type": "v5",
+    "tags": ["N5", "情感"]
+  },
+  {
+    "id": 41,
+    "kanji": "始める",
+    "kana": "はじめる",
+    "meaning": "开始",
+    "type": "v1",
+    "tags": ["N5", "动作"]
+  },
+  {
+    "id": 42,
+    "kanji": "終わる",
+    "kana": "おわる",
+    "meaning": "结束",
+    "type": "v5",
+    "tags": ["N5", "动作"]
+  },
+  {
+    "id": 43,
+    "kanji": "開ける",
+    "kana": "あける",
+    "meaning": "打开",
+    "type": "v1",
+    "tags": ["N5", "动作"]
+  },
+  {
+    "id": 44,
+    "kanji": "閉める",
+    "kana": "しめる",
+    "meaning": "关闭",
+    "type": "v1",
+    "tags": ["N5", "动作"]
+  },
+  {
+    "id": 45,
+    "kanji": "あげる",
+    "kana": "あげる",
+    "meaning": "给",
+    "type": "v1",
+    "tags": ["N5", "授受"]
+  },
+  {
+    "id": 46,
+    "kanji": "もらう",
+    "kana": "もらう",
+    "meaning": "领受/得到",
+    "type": "v5",
+    "tags": ["N5", "授受"]
+  },
+  {
+    "id": 47,
+    "kanji": "くれる",
+    "kana": "くれる",
+    "meaning": "给(我)",
+    "type": "v1",
+    "tags": ["N5", "授受"]
+  },
+  {
+    "id": 48,
+    "kanji": "切る",
+    "kana": "きる",
+    "meaning": "切/剪",
+    "type": "v5",
+    "tags": ["N5", "动作"]
+  },
+  {
+    "id": 49,
+    "kanji": "着る",
+    "kana": "きる",
+    "meaning": "穿(上衣)",
+    "type": "v1",
+    "tags": ["N5", "衣着"]
+  },
+  {
+    "id": 50,
+    "kanji": "勉強する",
+    "kana": "べんきょうする",
+    "meaning": "学习",
+    "type": "vs",
+    "tags": ["N5", "学习"]
+  }
+]

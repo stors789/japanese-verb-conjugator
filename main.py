@@ -10,7 +10,7 @@ ctk.set_appearance_mode("Dark")
 ctk.set_default_color_theme("blue")
 
 # ===========================
-# 0. 历史记录管理器 (支持评级)
+# 0. 历史记录管理器
 # ===========================
 class HistoryManager:
     def __init__(self, filepath='history.json'):
@@ -39,16 +39,12 @@ class HistoryManager:
         self.save_data()
 
     def mark_challenge_completed(self, rank):
-        """
-        标记今日挑战已完成，并记录评级
-        rank: 'S', 'A', 'B', 'C'
-        """
         today = datetime.date.today().isoformat()
         if today not in self.data:
             self.data[today] = {"correct": 0, "total": 0, "challenge_done": False, "challenge_rank": None}
         
         self.data[today]["challenge_done"] = True
-        self.data[today]["challenge_rank"] = rank  # 记录评级
+        self.data[today]["challenge_rank"] = rank
         self.save_data()
 
     def get_month_data(self, year, month):
@@ -56,7 +52,7 @@ class HistoryManager:
         return {k: v for k, v in self.data.items() if k.startswith(prefix)}
 
 # ===========================
-# 1. 核心逻辑 (Romaji + VerbEngine)
+# 1. 核心逻辑 (加权抽取)
 # ===========================
 class RomajiConverter:
     def __init__(self):
@@ -69,16 +65,11 @@ class RomajiConverter:
                 if i + 1 < len(kana_text):
                     next_char = kana_text[i+1]
                     if i + 2 < len(kana_text) and kana_text[i+1:i+3] in self.table:
-                        next_romaji = self.table[kana_text[i+1:i+3]]
-                        res += next_romaji[0] + next_romaji
-                        i += 3; continue
+                        next_romaji = self.table[kana_text[i+1:i+3]]; res += next_romaji[0] + next_romaji; i += 3; continue
                     elif next_char in self.table:
-                        next_romaji = self.table[next_char]
-                        res += next_romaji[0] + next_romaji
-                        i += 2; continue
+                        next_romaji = self.table[next_char]; res += next_romaji[0] + next_romaji; i += 2; continue
                 res += 'tsu'; i += 1; continue
-            if i + 1 < len(kana_text) and kana_text[i:i+2] in self.table:
-                res += self.table[kana_text[i:i+2]]; i += 2; continue
+            if i + 1 < len(kana_text) and kana_text[i:i+2] in self.table: res += self.table[kana_text[i:i+2]]; i += 2; continue
             char = kana_text[i]; res += self.table.get(char, char); i += 1
         return res
 
@@ -90,6 +81,28 @@ class VerbEngine:
         try:
             with open(path, 'r', encoding='utf-8') as f: return json.load(f)
         except: return []
+
+    def get_weighted_verb(self, limit_core=False):
+        if limit_core:
+            pool = [v for v in self.verbs if v.get('id', 999) <= 50]
+        else:
+            pool = self.verbs
+        if not pool: return None
+
+        v5_list = [v for v in pool if v.get('type') == 'v5']
+        v1_list = [v for v in pool if v.get('type') == 'v1']
+        other_list = [v for v in pool if v.get('type') not in ['v1', 'v5']]
+
+        choices = []
+        weights = []
+        if v5_list: choices.append(v5_list); weights.append(0.7)
+        if v1_list: choices.append(v1_list); weights.append(0.2)
+        if other_list: choices.append(other_list); weights.append(0.1)
+
+        if not choices: return random.choice(pool)
+        chosen_group = random.choices(choices, weights=weights, k=1)[0]
+        return random.choice(chosen_group)
+
     def get_conjugation(self, verb, target_form):
         v_type = verb.get('type'); kana = verb.get('kana')
         u_to_i = {'う':'い', 'く':'き', 'ぐ':'ぎ', 'す':'し', 'つ':'ち', 'ぬ':'に', 'ぶ':'び', 'む':'み', 'る':'り'}
@@ -129,32 +142,49 @@ class VerbEngine:
         return kana
 
 # ===========================
-# 2. 战绩日历窗口 (带评级颜色)
+# 2. 战绩日历窗口 (升级版：支持翻页)
 # ===========================
 class CalendarWindow(ctk.CTkToplevel):
     def __init__(self, master, history_manager):
         super().__init__(master)
         self.title("📅 战绩日历")
-        self.geometry("420x550")
+        self.geometry("420x580") # 稍微加高一点
         self.history = history_manager
         self.attributes('-topmost', True)
         
+        # 状态变量：当前显示的年月
         now = datetime.datetime.now()
-        self.year = now.year
-        self.month = now.month
+        self.display_year = now.year
+        self.display_month = now.month
         
         self.setup_ui()
         self.draw_calendar()
 
     def setup_ui(self):
-        self.lbl_title = ctk.CTkLabel(self, text=f"{self.year}年 {self.month}月", font=("Microsoft YaHei UI", 22, "bold"))
-        self.lbl_title.pack(pady=15)
+        # 头部导航栏 (Frame)
+        nav_frame = ctk.CTkFrame(self, fg_color="transparent")
+        nav_frame.pack(pady=15, fill="x", padx=10)
+
+        # 上个月按钮
+        self.btn_prev = ctk.CTkButton(nav_frame, text="<", width=30, command=self.prev_month)
+        self.btn_prev.pack(side="left", padx=10)
+
+        # 标题 (年月)
+        self.lbl_title = ctk.CTkLabel(nav_frame, text="加载中...", font=("Microsoft YaHei UI", 22, "bold"))
+        self.lbl_title.pack(side="left", expand=True)
+
+        # 下个月按钮
+        self.btn_next = ctk.CTkButton(nav_frame, text=">", width=30, command=self.next_month)
+        self.btn_next.pack(side="right", padx=10)
         
+        # 日历网格区
         self.cal_frame = ctk.CTkFrame(self, fg_color="transparent")
         self.cal_frame.pack(pady=5, padx=10)
 
+        # 分割线
         ctk.CTkFrame(self, height=2, fg_color="#444").pack(fill="x", padx=20, pady=15)
 
+        # 详情区
         self.detail_frame = ctk.CTkFrame(self, corner_radius=10, fg_color="#2B2B2B")
         self.detail_frame.pack(fill="both", expand=True, padx=20, pady=(0, 20))
         
@@ -164,62 +194,73 @@ class CalendarWindow(ctk.CTkToplevel):
         self.lbl_detail_content = ctk.CTkLabel(self.detail_frame, text="", font=("Microsoft YaHei UI", 13), justify="left")
         self.lbl_detail_content.pack(pady=5)
 
+    def prev_month(self):
+        if self.display_month == 1:
+            self.display_month = 12
+            self.display_year -= 1
+        else:
+            self.display_month -= 1
+        self.draw_calendar()
+
+    def next_month(self):
+        if self.display_month == 12:
+            self.display_month = 1
+            self.display_year += 1
+        else:
+            self.display_month += 1
+        self.draw_calendar()
+
     def draw_calendar(self):
+        # 1. 更新标题
+        self.lbl_title.configure(text=f"{self.display_year}年 {self.display_month}月")
+        self.lbl_detail_date.configure(text="点击日期查看详情")
+        self.lbl_detail_content.configure(text="")
+
+        # 2. 清空现有日历格子
+        for widget in self.cal_frame.winfo_children():
+            widget.destroy()
+
+        # 3. 绘制星期头
         days = ["日", "一", "二", "三", "四", "五", "六"]
         for idx, day in enumerate(days):
             ctk.CTkLabel(self.cal_frame, text=day, width=40, font=("Arial", 12, "bold"), text_color="#888").grid(row=0, column=idx, padx=3, pady=5)
             
-        cal = calendar.monthcalendar(self.year, self.month)
-        month_data = self.history.get_month_data(self.year, self.month)
+        # 4. 获取数据
+        cal = calendar.monthcalendar(self.display_year, self.display_month)
+        month_data = self.history.get_month_data(self.display_year, self.display_month)
         
-        # === 修改了这里 ===
-        # 评级颜色表
         rank_colors = {
-            "S": "#F1C40F", # 金色 (S级)
-            "A": "#E91E63", # 紫红 (A级)
-            "B": "#3498DB", # 蓝色 (B级)
-            "C": "#FFFFFF"  # [修改]: 改为白色！防止和绿色背景撞色，或者用橙色 "#FFA500"
+            "S": "#F1C40F", "A": "#E91E63", "B": "#3498DB", "C": "#FFFFFF"
         }
-        # =================
 
+        # 5. 绘制日期格子
         for r, week in enumerate(cal):
             for c, day in enumerate(week):
                 if day == 0: continue
-                
-                date_str = f"{self.year}-{self.month:02d}-{day:02d}"
+                date_str = f"{self.display_year}-{self.display_month:02d}-{day:02d}"
                 day_stat = month_data.get(date_str, None)
                 
-                btn_color = "#333333"
-                hover_color = "#444444"
-                text_content = str(day)
-                border_color = None
-                border_width = 0
-                text_color = "white" # 默认文字颜色
+                btn_color = "#333333"; hover_color = "#444444"; text_content = str(day)
+                border_color = None; border_width = 0; text_color = "white"
                 
                 if day_stat:
                     count = day_stat['total']
-                    # 基础热力图颜色 (背景是绿色系)
                     if count < 10: btn_color = "#1E4F28"
                     elif count < 50: btn_color = "#2E7D32"
                     else: btn_color = "#4CAF50"
                     hover_color = "#66BB6A"
                     
-                    # 挑战评级展示
                     if day_stat.get('challenge_done', False):
                         rank = day_stat.get('challenge_rank', '')
                         if rank:
                             text_content += f"\n{rank}"
-                            # 获取对应的评级颜色
                             rank_c = rank_colors.get(rank, "#FFF")
-                            border_color = rank_c
-                            text_color = rank_c # 文字颜色也跟着变
-                            border_width = 2
+                            border_color = rank_c; text_color = rank_c; border_width = 2
 
                 btn = ctk.CTkButton(
                     self.cal_frame, text=text_content, width=45, height=45,
                     fg_color=btn_color, hover_color=hover_color,
-                    border_color=border_color, border_width=border_width,
-                    text_color=text_color,
+                    border_color=border_color, border_width=border_width, text_color=text_color,
                     corner_radius=8, font=("Arial", 11, "bold"),
                     command=lambda d=date_str, s=day_stat: self.show_details(d, s)
                 )
@@ -227,25 +268,16 @@ class CalendarWindow(ctk.CTkToplevel):
 
     def show_details(self, date_str, stats):
         self.lbl_detail_date.configure(text=f"📅 {date_str}")
-        
         if not stats:
             self.lbl_detail_content.configure(text="当日无练习记录")
             return
-            
-        total = stats['total']
-        correct = stats['correct']
+        total = stats['total']; correct = stats['correct']
         rate = int((correct / total * 100) if total > 0 else 0)
-        
         challenge_status = "❌ 未完成"
         if stats.get('challenge_done', False):
             rank = stats.get('challenge_rank', '?')
             challenge_status = f"✅ 已通过 (评级: {rank})"
-        
-        info = (
-            f"📝 总练习数: {total} 题\n"
-            f"🎯 总正确率: {rate}%\n"
-            f"⚔️ 每日挑战: {challenge_status}"
-        )
+        info = f"📝 总练习数: {total} 题\n🎯 总正确率: {rate}%\n⚔️ 每日挑战: {challenge_status}"
         self.lbl_detail_content.configure(text=info)
 
 # ===========================
@@ -301,8 +333,21 @@ class App:
         ctrl_frame = ctk.CTkFrame(self.root, corner_radius=15)
         ctrl_frame.pack(pady=10, padx=20, fill="x")
 
+        # --- Row 1: 核心词开关 ---
+        self.core_only_var = ctk.BooleanVar(value=True) 
+        self.switch_core = ctk.CTkSwitch(
+            ctrl_frame, 
+            text="🔒 仅限核心词 (ID 1-50)", 
+            variable=self.core_only_var, 
+            command=self.next_question,
+            font=("Microsoft YaHei UI", 12, "bold"), 
+            progress_color="#27AE60"
+        )
+        self.switch_core.pack(pady=(10, 5), anchor="center")
+        
+        # --- Row 2: 反向 & 随机 ---
         switch_frame = ctk.CTkFrame(ctrl_frame, fg_color="transparent")
-        switch_frame.pack(pady=(10, 5))
+        switch_frame.pack(pady=5)
         self.reverse_var = ctk.BooleanVar(value=False)
         self.switch_reverse = ctk.CTkSwitch(switch_frame, text="反向练习", variable=self.reverse_var, command=self.next_question, font=("Microsoft YaHei UI", 12, "bold"), progress_color="#D32F2F")
         self.switch_reverse.pack(side="left", padx=20)
@@ -310,6 +355,7 @@ class App:
         self.switch_random = ctk.CTkSwitch(switch_frame, text="随机模式", variable=self.random_var, command=self.toggle_random_mode, font=("Microsoft YaHei UI", 12, "bold"), progress_color="#E67E22")
         self.switch_random.pack(side="left", padx=20)
 
+        # 难度滑条
         self.slider_frame = ctk.CTkFrame(ctrl_frame, fg_color="transparent")
         self.lbl_difficulty = ctk.CTkLabel(self.slider_frame, text="复合词出现率: 30%", font=("Microsoft YaHei UI", 12))
         self.lbl_difficulty.pack()
@@ -347,7 +393,7 @@ class App:
         self.lbl_score = ctk.CTkLabel(self.root, text="正确率: 0 / 0", font=("Microsoft YaHei UI", 12))
         self.lbl_score.pack(side="bottom", pady=20)
 
-        # 遮罩层 (纯色)
+        # 遮罩层
         self.overlay_frame = ctk.CTkFrame(self.root, fg_color="#1A1A1A", corner_radius=20)
         self.overlay_label = ctk.CTkLabel(self.overlay_frame, text="", font=("Microsoft YaHei UI", 24, "bold"))
         self.overlay_label.pack(pady=40)
@@ -378,6 +424,7 @@ class App:
         self.slider.configure(state="disabled")
         self.switch_reverse.configure(state="disabled")
         self.dropdown.configure(state="disabled")
+        self.switch_core.configure(state="disabled")
         
         self.btn_challenge.configure(text="🏳️ 放弃挑战", fg_color="#C0392B", hover_color="#E74C3C")
         
@@ -396,33 +443,20 @@ class App:
         self.reset_ui_state()
         
         rate = int((self.challenge_score / self.challenge_limit) * 100)
-        
-        # 评级逻辑
         rank = None
         color = "#F1C40F"
         
-        if rate == 100:
-            rank = "S"
-            color = "#F1C40F" # Gold
-        elif 85 <= rate < 100:
-            rank = "A"
-            color = "#E91E63" # Purple
-        elif 70 <= rate < 85:
-            rank = "B"
-            color = "#3498DB" # Blue
-        elif 60 <= rate < 70:
-            rank = "C"
-            color = "#2ECC71" # Green
+        if rate == 100: rank = "S"; color = "#F1C40F"
+        elif 85 <= rate < 100: rank = "A"; color = "#E91E63"
+        elif 70 <= rate < 85: rank = "B"; color = "#3498DB"
+        elif 60 <= rate < 70: rank = "C"; color = "#2ECC71"
         
         msg = f"挑战结束\n\n得分: {self.challenge_score}/{self.challenge_limit}\n正确率: {rate}%"
-        
         if rank:
-            # 通过 (>=60%)
             self.history.mark_challenge_completed(rank)
             msg = f"🎉 挑战成功！\n\n评级: {rank}\n" + msg
             self.show_overlay(msg, text_color=color)
         else:
-            # 失败 (<60%)
             msg = f"❌ 挑战失败\n\n(需达到60%通过)\n" + msg
             self.show_overlay(msg, text_color="#E74C3C")
 
@@ -430,6 +464,7 @@ class App:
         self.switch_random.configure(state="normal")
         self.slider.configure(state="normal")
         self.switch_reverse.configure(state="normal")
+        self.switch_core.configure(state="normal")
         self.btn_challenge.configure(text="⚔️ 每日百词斩", fg_color="#8E44AD", hover_color="#9B59B6")
         self.progress_bar.pack_forget()
 
@@ -473,8 +508,13 @@ class App:
         self.entry.configure(border_color=["#979DA2", "#565B5E"])
         
         if not self.engine.verbs: return
-        self.current_verb = random.choice(self.engine.verbs)
         
+        limit = self.core_only_var.get()
+        self.current_verb = self.engine.get_weighted_verb(limit_core=limit)
+        
+        if not self.current_verb:
+             self.lbl_kanji.configure(text="词库不足"); return
+
         if self.random_var.get():
             difficulty = self.slider.get()
             self.target_type = random.choice(self.advanced_modes) if random.random() < difficulty else random.choice(self.basic_modes)
